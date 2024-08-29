@@ -423,7 +423,7 @@ void mc_group_notify_one(struct mc_struct *mc, struct mc_ip *pgroup)
 #ifdef HYBRID_MC_MLD
     else
     {
-        hyfi_bridge_ipv6_mc_update_callback_t ipv6_mc_event_cb;
+        hyfi_bridge_ipv6_mc_update_callback_t ipv6_mc_event_cb = NULL;
 #ifndef DISABLE_APS_HOOKS
         ipv6_mc_event_cb = hyfi_bridge_ipv6_mc_update_callback_get();
 #endif
