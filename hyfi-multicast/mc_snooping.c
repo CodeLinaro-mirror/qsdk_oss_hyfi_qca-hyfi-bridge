@@ -2165,6 +2165,7 @@ static int mc_ipv4_rcv(struct mc_struct *mc, struct sk_buff *skb,
             break;
         }
         /* fall through */
+        fallthrough;
     case CHECKSUM_NONE:
         skb2->csum = 0;
         if (skb_checksum_complete(skb2)){
@@ -2313,6 +2314,7 @@ static int mc_ipv6_rcv(struct mc_struct *mc, struct sk_buff *skb,
                 break;
             }
             /* fall through */
+            fallthrough;
         case CHECKSUM_NONE:
             skb2->csum = ~csum_unfold(csum_ipv6_magic(saddr, daddr, skb2->len,
                         IPPROTO_ICMPV6, 0));
