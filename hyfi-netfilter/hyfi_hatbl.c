@@ -545,7 +545,12 @@ struct net_hatbl_entry * hyfi_hatbl_create_tracked_entry(
 	struct net_hatbl_entry *ha;
 	struct net_bridge_fdb_entry *dst = os_br_fdb_get(netdev_priv(br->dev), da);
 
-	if (!dst || dst->is_local) {
+#ifndef BUILD_YOCTO
+	if (!dst || dst->is_local)
+#else
+	if (!dst || test_bit(BR_FDB_LOCAL, &dst->flags))
+#endif
+    {
 		return NULL;
 	}
 
@@ -570,7 +575,12 @@ struct net_hatbl_entry * hyfi_hatbl_create_aggr_entry(
 	struct net_hatbl_entry *ha;
 	struct net_bridge_fdb_entry *dst = os_br_fdb_get(netdev_priv(br->dev), da);
 
-	if (!dst || (((seq >> 14) & 3) == 0) || dst->is_local) {
+#ifndef BUILD_YOCTO
+	if (!dst || (((seq >> 14) & 3) == 0) || dst->is_local)
+#else
+	if (!dst || (((seq >> 14) & 3) == 0) || test_bit(BR_FDB_LOCAL, &dst->flags))
+#endif
+    {
 		return NULL ;
 	}
 
