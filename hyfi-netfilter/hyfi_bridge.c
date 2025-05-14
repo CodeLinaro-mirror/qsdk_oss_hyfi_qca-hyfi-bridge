@@ -631,10 +631,17 @@ struct net_bridge_port *hyfi_bridge_get_dst(const struct net_bridge_port *src,
 			*/
 			src_addr = eth_hdr(*skb)->h_source;
 			dest_addr = eth_hdr(*skb)->h_dest;
+#ifndef BUILD_YOCTO
 			if ((dst = os_br_fdb_get((struct net_bridge *)br, eth_hdr(*skb)->h_dest)) &&
 				dst->is_local) {
 				if ((hsrc = os_br_fdb_get((struct net_bridge *)br, eth_hdr(*skb)->h_source)) &&
 					hsrc->is_local) {
+#else
+			if ((dst = os_br_fdb_get((struct net_bridge *)br, dest_addr)) &&
+				test_bit(BR_FDB_LOCAL, &dst->flags)) {
+				if ((hsrc = os_br_fdb_get((struct net_bridge *)br, src_addr)) &&
+					test_bit(BR_FDB_LOCAL, &hsrc->flags)) {
+#endif
 					hyfi_ieee1905_frame_filter(*skb, (*skb)->dev);
 					skb2 = skb_clone(*skb, GFP_ATOMIC);
 					if (skb2) {

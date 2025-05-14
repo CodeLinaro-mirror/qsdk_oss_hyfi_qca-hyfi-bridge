@@ -103,8 +103,13 @@ static void mc_encap_hook(struct net_bridge *br,
         goto out;
 
     if (pdst == NULL){
-        if ((dst = os_br_fdb_get((struct net_bridge *)br, eth_hdr(skb)->h_dest)) && !dst->is_local) {
-            pdst = dst->dst;
+#ifndef BUILD_YOCTO
+        if ((dst = os_br_fdb_get((struct net_bridge *)br, eth_hdr(skb)->h_dest)) && !dst->is_local)
+#else
+        if ((dst = os_br_fdb_get((struct net_bridge *)br, eth_hdr(skb)->h_dest)) && !test_bit(BR_FDB_LOCAL, &dst->flags))
+#endif
+        {
+                pdst = dst->dst;
         }
     }
 
@@ -390,8 +395,14 @@ static int mc_convert(struct mc_struct *mc, struct sk_buff *skb, int forward)
                         goto out;
                     }
 
+#ifndef BUILD_YOCTO
                     if ((hsrc = os_br_fdb_get((struct net_bridge *)br, eth_hdr(skb)->h_source)) &&
-                        hsrc->is_local) {
+                        hsrc->is_local)
+#else
+                    if ((hsrc = os_br_fdb_get((struct net_bridge *)br, eth_hdr(skb)->h_source)) &&
+                        test_bit(BR_FDB_LOCAL,&hsrc->flags))
+#endif
+                    {
                         hyfi_ieee1905_frame_filter(skb, skb->dev);
                         skb2 = skb_clone(skb, GFP_ATOMIC);
                         if (skb2) {

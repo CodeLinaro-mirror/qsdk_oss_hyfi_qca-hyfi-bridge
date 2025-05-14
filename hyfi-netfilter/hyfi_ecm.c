@@ -164,7 +164,12 @@ static int hyfi_ecm_new_connection(struct hyfi_net_bridge *hyfi_br,
 
 			dst = os_br_fdb_get(netdev_priv(br_dev), da);
 			/* Try and insert from FDB */
-			if (dst && !dst->is_local) {
+#ifndef BUILD_YOCTO
+			if (dst && !dst->is_local)
+#else
+			if (dst && !test_bit(BR_FDB_LOCAL, &dst->flags))
+#endif
+            {
 				ha = hyfi_hatbl_insert_from_fdb(hyfi_br, hash, dst->dst, sa,
 					da, hyfi_br->dev->dev_addr,
 					traffic_class, flow->priority, true /* keep_lock */);
