@@ -151,6 +151,15 @@ unsigned int hyfi_netfilter_forwarding_hook(unsigned int hooknum,
 	struct hyfi_net_bridge_port *hyfi_dst_p;
 	struct hyfi_net_bridge_port *hyfi_src_p;
 
+	if (unlikely( (hyfi_is_ieee1905_pkt(skb)
+                                        && (!compare_ether_addr(eth_hdr(skb)->h_dest,
+                                                        IEEE1905_MULTICAST_ADDR)
+                                                        || is_broadcast_ether_addr(eth_hdr(skb)->h_dest)))
+                                        || hyfi_is_hcp_pkt(skb))) {
+                /* Do not forward IEEE1905.1 and HCP Bcast/Mcast packets */
+                return NF_DROP;
+        }
+
 	if (unlikely(!hyfi_br || !br_port))
 		return NF_ACCEPT;
 
@@ -158,15 +167,6 @@ unsigned int hyfi_netfilter_forwarding_hook(unsigned int hooknum,
 		if (skb_vlan_tag_present(skb)) {
 			return NF_DROP;
 		}
-	}
-
-	if (unlikely( (hyfi_is_ieee1905_pkt(skb)
-					&& (!compare_ether_addr(eth_hdr(skb)->h_dest,
-							IEEE1905_MULTICAST_ADDR)
-							|| is_broadcast_ether_addr(eth_hdr(skb)->h_dest)))
-					|| hyfi_is_hcp_pkt(skb))) {
-		/* Do not forward IEEE1905.1 and HCP Bcast/Mcast packets */
-		return NF_DROP;
 	}
 
 	hyfi_dst_p = hyfi_bridge_get_port(br_port);
