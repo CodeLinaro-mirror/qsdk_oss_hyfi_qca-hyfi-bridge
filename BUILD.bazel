@@ -1,0 +1,10 @@
+load("//build/kernel/kleaf:kernel.bzl", "ddk_headers")
+
+package(
+    default_visibility=[
+        "//visibility:public",
+    ],
+)
+
+load(":hyfi_bridging.bzl", "define_hyfi_bridging")
+define_hyfi_bridging()
