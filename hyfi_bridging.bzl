@@ -5,6 +5,7 @@ _copts = [
     "-Werror",
     "-Wall",
     "-Wno-error=implicit-fallthrough",
+    "-Wno-unused-but-set-variable",
     "-DHYFI_DISABLE_SSDK_SUPPORT=1",
     "-DDISABLE_APS_HOOKS=1",
     "-DHYFI_BRIDGE_EMESH_ENABLE",
